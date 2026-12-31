@@ -8,7 +8,7 @@
 // is newer the page is shown once, on the welcome screen. A version with no notes
 // entry shows no page.
 
-export const APP_VERSION = 'v1.5';
+export const APP_VERSION = 'v1.6';
 
 // Remembers the last version whose notes were shown (so they're only shown once)
 export const LAST_SEEN_VERSION_KEY = 'theBigOneLastSeenVersion';
@@ -21,9 +21,21 @@ export interface ReleaseNote {
 // Newest first
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: 'v1.6',
+    items: [
+      "Handover: the app can now guide you through constructing a resus handover for your case",
+      "VSS: ECG and lactate added",
+      "Modes: improved delineation between different modes and their functions",
+      "Tutorial: each mode now has its own tutorial",
+      "User experience: numerous efficiencies added",
+    ],
+  },
+  {
     version: 'v1.5',
     items: [
-      "New app mode 'Timers Only' added as a simpler alternative version",
+      "The app modes are renamed and grouped under 'Cardiac arrest' and 'General': 'Arrest – Timers', 'Arrest – Timers + Tx log' and 'General – Tx log only'",
+      "'Arrest – Timers' is now fixed for the whole case: it can't be switched to, or from, a mode with a Tx log once the case has started, so the record stays complete",
+      "New app mode 'Arrest – Timers' added as a simpler alternative version",
       "Significant update to the tutorial, which now walks you through all three mode types separately",
       "'Delay rhythm check' button added",
       "Clearer differentiation between adrenaline and amiodarone timers to reduce confusion",

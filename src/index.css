@@ -344,3 +344,55 @@ body.tutorial-flash-adrenaline-tx [data-tx-more="adrenaline-push"] {
   animation: roscHeartbeat 1.77s ease-in-out infinite;
   transform-origin: center center;
 }
+
+/* Timers only rhythm check popup: Shock, Disarm, ROSC and Delay all have to fit on short screens too,
+   so the three big buttons get less padding the shorter the screen is. */
+@media (max-height: 700px) {
+  .timers-outcomes { gap: 0.625rem; padding: 1rem 1.5rem; }
+  .timers-outcome { padding-top: 1.1rem; padding-bottom: 1.1rem; font-size: 1.25rem; }
+  .timers-outcome.timers-rosc { margin-top: 0.25rem; }
+}
+@media (max-height: 600px) {
+  .timers-outcomes { gap: 0.5rem; padding: 0.75rem 1.5rem; }
+  .timers-outcome { padding-top: 0.6rem; padding-bottom: 0.6rem; font-size: 1.125rem; }
+}
+
+/* The app is never zoomed: no pinch zoom or double-tap zoom (scrolling still works) */
+html, body { touch-action: pan-x pan-y; }
+
+/* A ticked checklist item gets a line drawn through it, left to right (it works across wrapped lines too) */
+.strike-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 60%;
+  background-size: 0% 2px;
+  transition: background-size 0.35s ease-out;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.strike-draw.on { background-size: 100% 2px; }
+
+/* Tutorial: the Handover button pulses while the tutorial waits for it to be pressed */
+body.tutorial-flash-handover [data-button="handover"][aria-pressed="false"] {
+  animation: adrenalineFlash 1.5s infinite;
+}
+
+/* Tutorial (Tx log only): the Naloxone entry's button pulses until it has been edited */
+body.tutorial-flash-naloxone-tx [data-tx-more="naloxone"] {
+  animation: tutorialDotsFlash 1.4s ease-in-out infinite;
+}
+
+/* Tutorial: pulses inside the Add Tx menu (the section header, then the item, then the dose) */
+body.tutorial-guide-iv-section [data-tx-section="otherTx"],
+body.tutorial-guide-iv-row [data-medication="IV access"],
+body.tutorial-guide-naloxone-section [data-tx-section="medications"],
+body.tutorial-guide-naloxone-row [data-medication="Naloxone"],
+body.tutorial-guide-naloxone [data-dose="Suspected narcotic OD"] {
+  animation: adrenalineFlash 1.5s infinite;
+}
+
+
+/* Handover read-out: a heading with its dot points is a section. Sections get extra room above them, so they read as separate from
+   the sentences and the other sections around them (the dot points inside a section stay close together). */
+[data-handover-card] > div:not(:first-child):has(> [data-handover-list]) { padding-top: 0.875rem; }
+[data-handover-card][data-density="compact"] > div:not(:first-child):has(> [data-handover-list]) { padding-top: 0.5rem; }

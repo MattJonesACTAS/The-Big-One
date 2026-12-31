@@ -57,55 +57,62 @@ const LOST_TEXT: Record<TutorialMode, Record<string, string>> = {
   elapsed: {
     recalibrate: "Press the 'Recalibrate' button at the top left of the home screen and follow the option to change the patient's weight.",
     tabs: "Press the '4H 4T' button in the row of buttons near the top of the home screen and tick one item off.",
-    vssTab: "Press the 'VSS' button at the right end of the row of buttons near the top of the home screen, type in a vital sign, then press 'Close'.",
+    vssTab: "Press the 'VSS' button at the right end of the row of buttons near the top of the home screen, enter a value, then press 'Close'.",
     addTxBtn: "Press the '+ Add Tx' button at the bottom right of the home screen so we can log our first Tx.",
     addTxSubmenu: "Press the '+ Add Tx' button at the bottom right of the home screen, open the 'Medications' section, choose 'Adrenaline push', and select a dose.",
     treatmentLogInfo: "Press the 'Summary' button at the bottom left of the home screen, tap the small button beside the adrenaline push entry in the treatment log, and choose Edit, Reorder, or Delete.",
+    handover: "Press the 'Handover' button at the top of the home screen, fill in the blanks with whatever you like, then deliver the handover and read it out to the end.",
     endCase: "Press the 'End Case' button at the top right of the home screen and confirm.",
     delete: "Press the 'Close Case' button on the right and confirm to finish the tutorial.",
   },
   log: {
     recalibrate: "Press the 'Recalibrate' button at the top left of the home screen and follow the option to change the patient's weight.",
     tabs: "Press the '4H 4T' button in the row of buttons near the top of the home screen and tick one item off.",
-    vssTab: "Press the 'VSS' button at the right end of the row of buttons near the top of the home screen, type in a vital sign, then press 'Close'.",
-    addTxBtn: "Press the '+ Add Tx' button at the bottom right of the home screen so we can log our first Tx.",
-    addTxSubmenu: "Press the '+ Add Tx' button at the bottom right of the home screen, open the 'Medications' section, choose 'Adrenaline push', and select a dose.",
-    treatmentLogInfo: "Tap the small button beside the adrenaline push entry in the treatment log on the home screen, and choose Edit, Reorder, or Delete.",
+    vssTab: "Press the 'VSS' button at the right end of the row of buttons near the top of the home screen, record a temperature and ECG, then press 'Close'.",
+    addTxBtn: "Press the '+ Add Tx' button at the bottom right of the home screen to open the menu.",
+    addTxSubmenu: "Press the '+ Add Tx' button at the bottom right of the home screen, open the 'Medications' section, choose 'Naloxone', and select a dose.",
+    treatmentLogInfo: "Tap the small button beside the Naloxone entry in the treatment log on the home screen, and choose Edit, Reorder, or Delete.",
+    handover: "Press the 'Handover' button at the top of the home screen, fill in the blanks with whatever you like, then deliver the handover and read it out to the end.",
     endCase: "Press the 'End Case' button at the top right of the home screen and confirm.",
     delete: "Press the 'Close Case' button on the right and confirm to finish the tutorial.",
   },
   minimal: {
     recalibrate: "Press the 'Recalibrate' button at the top left of the home screen and follow the option to change the rhythm check interval.",
     tabs: "Press the '4H 4T' button in the row of buttons near the top of the home screen and tick one item off.",
-    vssTab: "Press the 'VSS' button at the right end of the row of buttons near the top of the home screen, type in a vital sign, then press 'Close'.",
+    vssTab: "Press the 'VSS' button at the right end of the row of buttons near the top of the home screen, enter a value, then press 'Close'.",
     addTxBtn: "Press the '+ Add Tx' button at the bottom right of the home screen so we can start an adrenaline timer.",
     addTxSubmenu: "Press the '+ Add Tx' button at the bottom right of the home screen and choose 'Adrenaline' to start its timer.",
+    handover: "Press the 'Handover' button at the top of the home screen, fill in the blanks with whatever you like, then deliver the handover and read it out to the end.",
     endCase: "Press the 'End Case' button at the top right of the home screen and confirm.",
     delete: "Press the 'Close Case' button on the right and confirm to finish the tutorial.",
   },
 };
 
 // The VSS tab node's pages; only the last line of the second page differs by mode.
-function vssTabPages(whereShown: string): NodePage[] {
+function vssTabPages(whereShown: string, giveItAGo = 'Open the VSS tab, record a BGL and a temperature, and close the tab to continue.'): NodePage[] {
   return [{
     title: 'VSS Tab',
-    description: "The VSS tab works differently to the checklists.\n\nIts main purpose is to record your most recent set of vital signs before handover.\n\nThat way, you can have them all in one place.\n\nThe VSS tab does not record values over time; it only displays the most recent entry for each vital sign."
+    description: "The VSS tab works differently to the checklists.\n\nYou can use this tab to create a list of the most recent vital signs you've taken during the case.\n\nThere are three benefits to this:\n\n• It gives you a place to quickly record the vital signs you might only take once during a case and then forget (such as temp and BGL)\n\n• It shows you which vital signs you might have missed\n\n• It creates a complete list in one place to use at handover"
   }, {
     title: 'VSS Tab',
-    description: "As you type a value, a green tick appears next to it, confirming that a change has been made.\n\nEntering a new value replaces the old one.\n\n" + whereShown
+    description: "The VSS tab does not record values over time; it only displays the most recent entry for each vital sign, so it is best kept up to date closer to handover.\n\nAs you enter a value, a green tick appears next to it, confirming that a change has been made.\n\nEntering a new value replaces the old one.\n\n" + whereShown
   }, {
     title: 'Give it a Go',
-    description: 'Open the VSS tab, record a vital sign, and close the tab to continue.'
+    description: giveItAGo
   }];
 }
-// True once at least one vital sign has been entered on the VSS tab
-const VITALS_SAVED = (s: any) => Object.values(s.vitals ?? {}).some((v: any) => String(v ?? '').trim() !== '');
+// True once a BGL and a temperature have been entered on the VSS tab (the handover autofills them)
+// General mode asks for a temperature and ECG instead
+const VITALS_SAVED_GENERAL = (s: any) => String(s.vitals?.temp ?? '').trim() !== '' && String(s.vitals?.ecgR ?? '').trim() !== '';
+// True once the handover has been read out to the end
+const HANDOVER_DONE = (s: any) => s.handover?.delivered === 'Yes';
+const VITALS_SAVED = (s: any) => ['bgl', 'temp'].every(k => String(s.vitals?.[k] ?? '').trim() !== '');
 
 const ELAPSED_RAW: RawNode[] = [
   // --- Home screen nodes ---
   {
     id: 'homeIntro', type: 'popup',
-    pages: [{ title: 'Home Page', description: "You've now made it to the home page for your case, let's take a look around." }],
+    pages: [{ title: 'Home Page', description: "You've now made it to the home page for your case.\n\nLet's take a look around." }],
     condition: (s, sf) => s.running && s.currentOverlay === null && !sf
   },
   {
@@ -149,9 +156,9 @@ const ELAPSED_RAW: RawNode[] = [
       description: "When the countdown reached 0:00, the 'rhythm check popup' appeared.\n\nYou use it to log what the outcome of the rhythm check was.\n\nThere are three kinds of outcome:\n\n• Shock or disarm (red and blue)\n\n• ROSC (green)\n\n• Delay Rhythm Check (amber)\n\nWe'll come back to Delay and ROSC shortly."
     }, {
       title: 'Give it a Go',
-      description: "Choose any red or blue option to continue."
+      description: "Choose any shock or disarm option to continue."
     }],
-    condition: (s, sf) => sf === true
+    condition: (_s, sf) => sf === true
   },
   {
     id: 'rhythmDemoAfterFirst', type: 'popup',
@@ -170,7 +177,7 @@ const ELAPSED_RAW: RawNode[] = [
       title: 'Give it a Go',
       description: "Select 'Delay Rhythm Check' to continue."
     }],
-    condition: (s, sf) => sf === true
+    condition: (_s, sf) => sf === true
   },
   {
     id: 'rhythmDemoRhythmCheckNow', type: 'popup',
@@ -189,7 +196,7 @@ const ELAPSED_RAW: RawNode[] = [
       title: 'ROSC',
       description: "Let's try the last remaining outcome, ROSC."
     }],
-    condition: (s, sf) => sf === true
+    condition: (_s, sf) => sf === true
   },
   {
     id: 'rhythmDemoRoscMode', type: 'popup',
@@ -209,18 +216,18 @@ const ELAPSED_RAW: RawNode[] = [
       description: "That's every option the rhythm check popup offers."
     }, {
       title: "Give it a Go",
-      description: "Choose any rhythm check outcome you like to finish up, then we'll carry on with the rest of the tutorial."
+      description: "Choose any shock or disarm option to finish up, then we'll carry on with the rest of the tutorial."
     }],
-    condition: (s, sf) => sf === true
+    condition: (_s, sf) => sf === true
   },
   {
     id: 'recalibrate', type: 'positioned', x: 25.4, y: 4.2, anchor: '[data-button="recalibrate"]',
-    pages: [{ title: 'Recalibrate Button', description: "The recalibrate button allows you to change how the app functions.\n\nHere you can:\n\n• Fine tune the elapsed timer if you didn't get it quite right\n\n• Change the rhythm check interval\n\n• Change the patient's weight\n\n• Change the app mode" }, { title: 'Give it a Go', description: "Change the patient's weight to move forward." }],
+    pages: [{ title: 'Recalibrate Button', description: "The recalibrate button allows you to change how the app functions.\n\nHere you can:\n\n• Fine-tune the elapsed timer if you didn't get it quite right\n\n• Change the rhythm check interval\n\n• Change the patient's weight\n\n• Change the app mode" }, { title: 'Give it a Go', description: "Change the patient's weight to move forward." }],
     condition: (s, sf) => s.running && s.currentOverlay === null && !sf
   },
   {
     id: 'tabs', type: 'positioned', x: 37.5, y: 10.97, anchor: '[data-button="rosc"]',
-    pages: [{ title: 'Checklists', description: 'Quick access to checklists for:\n\n• Reversible causes of arrest\n\n• ROSC\n\n• PHEA\n\nYou will notice the 4H 4T checklist starts out flashing red.\n\nThis encourages early management of the reversible causes of arrest.\n\nThe ROSC checklist works the same way: it goes red when ROSC mode is activated.' }, { title: 'Give it a Go', description: 'Open the 4H 4T checklist and tick one off to continue.' }],
+    pages: [{ title: 'Checklists', description: 'Quick access to checklists for:\n\n• Reversible causes of arrest\n\n• ROSC\n\n• PHEA\n\nThe ROSC checklist goes red when ROSC mode is activated.' }, { title: 'Give it a Go', description: 'Open the 4H 4T checklist and tick one off to continue.' }],
     condition: (s, sf, initialWeight) => s.running && s.currentOverlay === null && !sf && initialWeight != null && s.patientWeight !== initialWeight
   },
   {
@@ -254,11 +261,11 @@ const ELAPSED_RAW: RawNode[] = [
     pages: [
       {
         title: 'Add Tx Submenu',
-        description: "The Add Tx submenu has four categories of treatments you can log:\n\n• Rhythm Check (shocks and disarms)\n\n• Medications\n\n• Airway\n\n• Other Tx\n\nYou can also free type custom interventions."
+        description: "The Add Tx submenu has four categories of treatments you can log:\n\n• Rhythm Check (shocks and disarms)\n\n• Medications\n\n• Airway\n\n• Other Tx\n\nYou can also free-type custom interventions."
       },
       {
         title: 'Successful / Unsuccessful',
-        description: "For some interventions in Airway and Other Tx, you can choose to log them as successful or unsuccessful to keep your record keeping accurate."
+        description: "For some interventions in Airway and Other Tx, you can choose to log them as successful or unsuccessful to keep your record-keeping accurate."
       },
       {
         title: 'Medications',
@@ -287,7 +294,7 @@ const ELAPSED_RAW: RawNode[] = [
     pages: [
       {
         title: 'Arrest Summary',
-        description: 'The top of the running summary lists the number of CPR rounds, along with the number of shocks and disarms.'
+        description: 'The top of the running summary lists the number of CPR rounds, along with the number of shocks and disarms if any have occurred.'
       }
     ],
     condition: (s) => s.currentOverlay === 'summary'
@@ -307,7 +314,7 @@ const ELAPSED_RAW: RawNode[] = [
     pages: [
       {
         title: 'Pharma Summary',
-        description: 'Next, we have the pharmacological summary, which lists all logged medications with a cumulative tally of the total dose logged of each drug.'
+        description: "Next, we have the pharmacological summary, which lists all logged medications with a cumulative tally of the total dose logged of each drug.\n\nOnce ROSC is achieved, the list splits in two: Pre-ROSC and Post-ROSC.\n\nIf the patient rearrests, it splits at the rearrest instead: Pre-rearrest and Post-rearrest."
       }
     ],
     condition: (s) => s.currentOverlay === 'summary'
@@ -341,16 +348,22 @@ const ELAPSED_RAW: RawNode[] = [
       && (!s.treatments.some(t => t.name.startsWith('Adrenaline push'))
           || s.treatments.some(t => t.name.startsWith('Adrenaline push') && (t.timeUnknown || t.edited)))
   },
-  // --- Home after summary ---
+  // --- Handover, then home after summary ---
+  {
+    // Before End Case: the crew build a handover and read it out to the end (App.tsx sets handover.delivered)
+    id: 'handover', type: 'positioned', x: 50, y: 4.2, anchor: '[data-button="handover"]',
+    pages: [{ title: 'Handover Button', description: "The Big One can also produce a resus handover.\n\nIt will autofill what it can from the case, but you'll need to provide additional information about what happened." }, { title: 'Give it a Go', description: 'Fill in the blanks with whatever you like and deliver a handover to continue.' }],
+    condition: (s, sf) => s.running && s.currentOverlay === null && !sf
+  },
   {
     id: 'endCase', type: 'positioned', x: 75.22, y: 4.2, anchor: '[data-button="end-case"]',
     pages: [{ title: 'End Case Button', description: "When you've either stopped resuscitative efforts or handed your patient over at hospital, you can end the case." }, { title: 'Give it a Go', description: "Let's end the case and see the final summary page." }],
-    condition: (s, sf) => s.running && s.currentOverlay === null && !sf
+    condition: (s, sf) => s.running && s.currentOverlay === null && !sf && HANDOVER_DONE(s)
   },
   // --- Case summary ---
   {
     id: 'finalStats', type: 'positioned', x: 50, y: 61.64, anchor: '[data-tutorial-anchor="closed-treatment-log-banner"]',
-    pages: [{ title: 'Final Case Data', description: 'Now the case is over, the treatment log shows times to the second, not just to the minute.' }],
+    pages: [{ title: 'Final Case Data', description: 'Now that the case is over, the treatment log shows times to the second, not just to the minute.' }],
     condition: (s) => !s.running
   },
   {
@@ -368,6 +381,8 @@ const ELAPSED_RAW: RawNode[] = [
 // Which button(s) pulse while the tutorial is waiting on each node. Attached
 // by id so the node text above stays exactly as written.
 const FLASH: Record<string, (ctx: TutorialFlashContext) => string[]> = {
+  // while the Handover node's own slide is up, the button pulses (in Tx log only the adrenaline entry pulses until it has been edited)
+  handover: (c) => (c.state.currentOverlay === null && !c.adrenalineHandled && c.state.timingMode === 'log') ? ['tutorial-flash-adrenaline-tx'] : ['tutorial-flash-handover'],
   // recalibrate dismissed, waiting for the weight to actually change
   tabs: (c) => {
     if (!c.weightUnchanged) return [];
@@ -384,13 +399,14 @@ const FLASH: Record<string, (ctx: TutorialFlashContext) => string[]> = {
   // treatment log dismissed, waiting for the adrenaline entry to be edited
   closeOverlay: (c) => (c.state.currentOverlay === 'summary' && !c.adrenalineHandled) ? ['tutorial-flash-adrenaline-tx'] : [],
   // Return to Home dismissed, waiting for the summary to be closed
-  endCase: (c) => c.state.currentOverlay === 'summary' ? ['tutorial-flash-summary-close'] : [],
+  // End Case waits for the handover to be read out to the end: the Handover button pulses until then
+  endCase: (c) => c.state.currentOverlay === 'summary' ? ['tutorial-flash-summary-close'] : (HANDOVER_DONE(c.state) ? [] : ['tutorial-flash-handover']),
   // End Case dismissed, waiting for it to be pressed
   finalStats: (c) => c.state.currentOverlay === null ? ['tutorial-flash-end'] : [],
 };
 
 export const TUTORIAL_FLASH_CLASSES = [
-  'tutorial-flash-recalibrate', 'tutorial-flash-weight', 'tutorial-flash-add-tx',
+  'tutorial-flash-recalibrate', 'tutorial-flash-weight', 'tutorial-flash-add-tx', 'tutorial-flash-handover', 'tutorial-flash-naloxone-tx', 'tutorial-guide-naloxone',
   'tutorial-flash-adrenaline', 'tutorial-flash-dose', 'tutorial-flash-summary',
   'tutorial-flash-adrenaline-tx', 'tutorial-flash-summary-close', 'tutorial-flash-end',
   'tutorial-flash-close',
@@ -404,10 +420,10 @@ const nodeById = (id: string): RawNode => {
 };
 const withOverrides = (id: string, overrides: Partial<RawNode>): RawNode => ({ ...nodeById(id), ...overrides });
 
-const ADRENALINE_LOGGED = (s: any) => s.treatments.some((t: any) => t.name.startsWith('Adrenaline push'));
-const ADRENALINE_HANDLED = (s: any) => !ADRENALINE_LOGGED(s)
-  || s.treatments.some((t: any) => t.name.startsWith('Adrenaline push') && (t.timeUnknown || t.edited));
-
+// Tx log only (General): Naloxone is logged from the home screen, then edited (or reordered / deleted) in the Tx log
+const NALOXONE_LOGGED = (s: any) => s.treatments.some((t: any) => t.name.startsWith('Naloxone') && !t.prior);
+const NALOXONE_HANDLED = (s: any) => !s.treatments.some((t: any) => t.name.startsWith('Naloxone'))
+  || s.treatments.some((t: any) => t.name.startsWith('Naloxone') && (t.timeUnknown || t.edited));
 // --- Timers only: the same timers and the same rhythm check walkthrough as
 // Tx log & timers, but no Summary button/overlay, no dose picker, no weight,
 // and only rhythm check outcomes + adrenaline/amiodarone in Add Tx.
@@ -418,10 +434,10 @@ const MINIMAL_NODES: RawNode[] = [
   withOverrides('rhythmDemoFirstPopup', {
     pages: [{
       title: 'Select the Outcome',
-      description: "When the countdown reached 0:00, the 'rhythm check popup' appeared.\n\nYou use it to log what the outcome of the rhythm check was.\n\nThere are three kinds of outcome:\n\n• No ROSC (red)\n\n• ROSC (green)\n\n• Delay Rhythm Check (amber)\n\nWe'll come back to Delay and ROSC shortly."
+      description: "When the countdown reached 0:00, the 'rhythm check popup' appeared.\n\nYou use it to log what the outcome of the rhythm check was.\n\nThere are four kinds of outcome:\n\n• Shock (red)\n\n• Disarm (blue)\n\n• ROSC (green)\n\n• Delay Rhythm Check (amber)\n\nWe'll come back to Delay and ROSC shortly."
     }, {
       title: 'Give it a Go',
-      description: "Choose 'No ROSC' to continue."
+      description: "Choose 'Shock' or 'Disarm' to continue."
     }]
   }),
   nodeById('rhythmDemoAfterFirst'),
@@ -429,11 +445,19 @@ const MINIMAL_NODES: RawNode[] = [
   nodeById('rhythmDemoRhythmCheckNow'),
   nodeById('rhythmDemoRoscPopup'),
   nodeById('rhythmDemoRoscMode'),
-  nodeById('rhythmDemoLastPopup'),
+  withOverrides('rhythmDemoLastPopup', {
+    pages: [{
+      title: "You've Seen It All",
+      description: "That's every option the rhythm check popup offers."
+    }, {
+      title: "Give it a Go",
+      description: "Choose 'Shock' or 'Disarm' to finish up, then we'll carry on with the rest of the tutorial."
+    }]
+  }),
   withOverrides('recalibrate', {
     pages: [{
       title: 'Recalibrate Button',
-      description: "The recalibrate button allows you to change how the app functions.\n\nHere you can:\n\n• Fine tune the elapsed timer if you didn't get it quite right\n\n• Change the rhythm check interval\n\n• Change the app mode"
+      description: "The recalibrate button allows you to change how the app functions.\n\nHere you can:\n\n• Fine-tune the elapsed timer if you didn't get it quite right\n\n• Change the rhythm check interval"
     }, { title: 'Give it a Go', description: "Change the rhythm check interval to move forward." }]
   }),
   // no patient weight in this mode, so the checklists wait for a real rhythm check interval change instead
@@ -462,7 +486,7 @@ const MINIMAL_NODES: RawNode[] = [
     anchor: '[data-tutorial-anchor="add-tx-submenu"]',
     pages: [{
       title: 'Add Tx Submenu',
-      description: "The Add Tx submenu has two categories:\n\n• Rhythm Check (No ROSC and ROSC)\n\n• Medications (adrenaline and amiodarone)\n\nThere are no doses to choose in this mode."
+      description: "The Add Tx submenu has two categories:\n\n• Rhythm Check (Shock, Disarm, and ROSC)\n\n• Medications (adrenaline and amiodarone)\n\nThere are no doses to choose in this mode."
     }, {
       title: 'Give it a Go',
       description: "Press 'Adrenaline' to start its timer."
@@ -474,7 +498,8 @@ const MINIMAL_NODES: RawNode[] = [
       description: 'When you press adrenaline or amiodarone, a timer will appear on the home screen to help you keep track of when the next dose is due.'
     }]
   }),
-  withOverrides('endCase', { flashWhileCurrent: undefined }),
+  nodeById('handover'),
+  withOverrides('endCase', { flashWhileCurrent: (c) => (HANDOVER_DONE(c.state) ? [] : ['tutorial-flash-handover']) }),
   withOverrides('finalStats', {
     pages: [{
       title: 'Final Case Data',
@@ -502,25 +527,51 @@ const LOG_NODES: RawNode[] = [
   }),
   nodeById('tabs'),
   nodeById('closeChecklist'),
-  withOverrides('vssTab', { pages: vssTabPages("Your values appear on the home page summary and the case summary, which we'll see later.") }),
-  nodeById('addTxBtn'),
-  nodeById('addTxSubmenu'),
+  withOverrides('vssTab', { pages: vssTabPages("Your values appear on the home page summary and the case summary, which we'll see later.", "Open the VSS tab, then record a temperature and ECG.\n\nWhen you're done, close the VSS tab to continue.") }),
+  // The Add Tx menu was introduced on the setup slide (where an unsuccessful IV was logged); here it is a Naloxone dose
+  withOverrides('addTxBtn', {
+    pages: [{
+      title: 'Add Treatment Button',
+      description: "This opens the Add Tx menu again, the same one you used during setup.\n\nYou can log a treatment from it at any time during the case."
+    }, {
+      title: 'Give it a Go',
+      description: "Open the '+ Add Tx' menu."
+    }],
+    condition: (s, sf) => s.running && s.currentOverlay === null && !sf && s.reversiblesChecked.length > 0 && VITALS_SAVED_GENERAL(s)
+  }),
+  withOverrides('addTxSubmenu', {
+    pages: [{
+      title: 'Medications',
+      description: "All medications will have one or more dosage options to choose from for different indications.\n\nThese dosages are pre-calculated if they are weight based."
+    }, {
+      title: 'Give it a Go',
+      description: "Log an initial dose of Naloxone to progress."
+    }]
+  }),
   withOverrides('arrestSummaryInfo', {
     pages: [{
       title: 'Arrest Summary',
-      description: 'In this mode, the home page is the running case summary.\n\nThe top of the running summary lists the number of CPR rounds, along with the number of shocks and disarms.'
+      description: 'In this mode, the home page is the running case summary.\n\nThe top of the running summary lists the number of CPR rounds, along with the number of shocks and disarms if any have occurred.'
     }],
-    condition: (s, sf) => LOG_HOME(s, sf) && ADRENALINE_LOGGED(s),
-    // waiting for adrenaline to be logged
-    flashWhileCurrent: () => ['tutorial-flash-adrenaline', 'tutorial-flash-dose']
+    condition: (s, sf) => LOG_HOME(s, sf) && NALOXONE_LOGGED(s),
+    // waiting for Naloxone to be logged
+    flashWhileCurrent: (c) => (c.state.currentOverlay === null ? ['tutorial-flash-add-tx'] : ['tutorial-guide-naloxone'])
   }),
   withOverrides('vitalSignsInfo', { condition: (s, sf) => LOG_HOME(s, sf) }),
   withOverrides('pharmaSummaryInfo', { condition: (s, sf) => LOG_HOME(s, sf) }),
-  withOverrides('treatmentLogInfo', { condition: (s, sf) => LOG_HOME(s, sf) }),
+  withOverrides('treatmentLogInfo', {
+    pages: [...nodeById('treatmentLogInfo').pages.slice(0, -1), { title: 'Give it a Go', description: "Edit the Naloxone entry you logged earlier, changing it to whatever you like, to continue." }],
+    condition: (s, sf) => LOG_HOME(s, sf)
+  }),
+  // waiting for the Naloxone entry to be edited (its row pulses), then the Handover slide
+  withOverrides('handover', {
+    condition: (s, sf) => LOG_HOME(s, sf) && NALOXONE_HANDLED(s),
+    flashWhileCurrent: (c) => (c.state.currentOverlay === null && !NALOXONE_HANDLED(c.state)) ? ['tutorial-flash-naloxone-tx'] : ['tutorial-flash-handover']
+  }),
   withOverrides('endCase', {
-    condition: (s, sf) => LOG_HOME(s, sf) && ADRENALINE_HANDLED(s),
-    // waiting for the adrenaline entry to be edited
-    flashWhileCurrent: (c) => (c.state.currentOverlay === null && !c.adrenalineHandled) ? ['tutorial-flash-adrenaline-tx'] : []
+    condition: (s, sf) => LOG_HOME(s, sf) && NALOXONE_HANDLED(s) && HANDOVER_DONE(s),
+    // waiting for the handover to be read out to the end
+    flashWhileCurrent: (c) => (HANDOVER_DONE(c.state) ? [] : ['tutorial-flash-handover'])
   }),
   nodeById('finalStats'),
   nodeById('export'),
@@ -561,18 +612,18 @@ export function getTutorialNodes(mode: TutorialMode): GlobalNode[] {
 interface Props {
   appState: any;
   isShockForced?: boolean;
-  onExit: () => void;
   onNodeChange?: (globalNodeIndex: number, tutorialDone: boolean) => void;
-  isCaseClosed?: boolean;
   globalNodeIndex?: number;
   mode?: TutorialMode;
   // True while one of the app's own menus (Recalibrate, Change Mode, warnings...) is open: the
   // waiting node's marker then hides behind it instead of floating on top
   appModalOpen?: boolean;
+  // True while the Handover is open: building one takes a while, so the "Lost?" slide waits
+  handoverOpen?: boolean;
   intervalBaseline?: string | null;
 }
 
-export default function TutorialOverlay({ appState, isShockForced, onExit, onNodeChange, isCaseClosed, globalNodeIndex: externalNodeIndex = 0, mode = 'elapsed', appModalOpen = false, intervalBaseline = null }: Props) {
+export default function TutorialOverlay({ appState, isShockForced, onNodeChange, globalNodeIndex: externalNodeIndex = 0, mode = 'elapsed', appModalOpen = false, handoverOpen = false, intervalBaseline = null }: Props) {
   const ALL_NODES = getTutorialNodes(mode);
   const [internalNodeIndex, setInternalNodeIndex] = useState(externalNodeIndex);
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
@@ -679,14 +730,14 @@ export default function TutorialOverlay({ appState, isShockForced, onExit, onNod
   }, [lostInstruction, conditionMet]);
   useEffect(() => {
     if (lostInstruction === null || conditionMet || tutorialDone || lostNode
-        || activePopup || activePositioned || revealPending || isShockForced) return;
+        || activePopup || activePositioned || revealPending || isShockForced || handoverOpen) return;
     const t = setTimeout(() => {
       setLostNode({ id: 'lost', type: 'popup', pages: [{ title: 'Lost?', description: lostInstruction }] } as unknown as GlobalNode);
       setCurrentPageIndex(0);
       setPageAnimKey(k => k + 1);
     }, LOST_DELAY_MS);
     return () => clearTimeout(t);
-  }, [lostInstruction, conditionMet, tutorialDone, lostNode, activePopup, activePositioned, revealPending, isShockForced, currentNode?.id]);
+  }, [lostInstruction, conditionMet, tutorialDone, lostNode, activePopup, activePositioned, revealPending, isShockForced, handoverOpen, currentNode?.id]);
 
 
   // Dismiss active popup during rhythm check window
